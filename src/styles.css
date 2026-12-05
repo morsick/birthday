@@ -1,26 +1,32 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
-
 :root {
   color-scheme: dark;
   font-family: "Manrope", "Segoe UI", sans-serif;
-  line-height: 1.65;
-  color: #f3e7e6;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  --bg-top: #130916;
-  --bg-mid: #1c1020;
-  --bg-bottom: #090d1a;
-  --surface: rgba(23, 17, 31, 0.76);
-  --border: rgba(247, 221, 180, 0.12);
-  --gold: #f4d39a;
-  --gold-soft: #d7b37c;
-  --rose: #d18ea4;
-  --text-main: #f3e7e6;
-  --text-muted: rgba(243, 231, 230, 0.74);
-  --shadow: 0 28px 80px rgba(3, 4, 10, 0.42);
+  --font-display: "Cormorant Garamond", "Georgia", serif;
+  --bg-top: #0e0719;
+  --bg-mid: #170b26;
+  --bg-bottom: #07050f;
+  --surface: rgba(22, 12, 36, 0.78);
+  --surface-soft: rgba(255, 255, 255, 0.035);
+  --border: rgba(233, 196, 120, 0.16);
+  --border-strong: rgba(233, 196, 120, 0.42);
+  --gold: #f1d08b;
+  --gold-deep: #c89b4f;
+  --violet: #b98cff;
+  --lilac: #dcc3ff;
+  --text-main: #f2eafc;
+  --text-muted: rgba(242, 234, 252, 0.72);
+  --shadow: 0 30px 90px rgba(2, 1, 8, 0.55);
+  color: var(--text-main);
 }
 
 * {
   box-sizing: border-box;
+}
+
+html {
+  background-color: var(--bg-bottom);
 }
 
 body {
@@ -28,10 +34,11 @@ body {
   min-width: 320px;
   min-height: 100vh;
   background:
-    radial-gradient(circle at top left, rgba(209, 142, 164, 0.22), transparent 30%),
-    radial-gradient(circle at top right, rgba(244, 211, 154, 0.14), transparent 24%),
-    radial-gradient(circle at 50% 75%, rgba(72, 74, 131, 0.18), transparent 34%),
-    linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 45%, var(--bg-bottom) 100%);
+    radial-gradient(ellipse at 50% -10%, rgba(150, 90, 230, 0.32), transparent 55%),
+    radial-gradient(circle at 12% 30%, rgba(190, 70, 160, 0.16), transparent 32%),
+    radial-gradient(circle at 88% 80%, rgba(70, 80, 190, 0.18), transparent 36%),
+    linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 50%, var(--bg-bottom) 100%);
+  background-repeat: no-repeat;
   color: var(--text-main);
 }
 
@@ -39,35 +46,70 @@ body {
   min-height: 100vh;
 }
 
+button,
+a {
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- Фон: звёзды и свечение ---------- */
+
 .page-shell {
   position: relative;
   min-height: 100vh;
   overflow: hidden;
 }
 
+.stars {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(1px 1px at 8% 12%, #fff, transparent),
+    radial-gradient(1px 1px at 22% 68%, rgba(255, 255, 255, 0.8), transparent),
+    radial-gradient(1.5px 1.5px at 35% 24%, #f6e2b3, transparent),
+    radial-gradient(1px 1px at 48% 82%, #fff, transparent),
+    radial-gradient(1px 1px at 61% 9%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(1.5px 1.5px at 74% 42%, #e6d4ff, transparent),
+    radial-gradient(1px 1px at 86% 18%, #fff, transparent),
+    radial-gradient(1px 1px at 93% 63%, rgba(255, 255, 255, 0.8), transparent),
+    radial-gradient(1px 1px at 4% 88%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 56% 52%, rgba(246, 226, 179, 0.8), transparent);
+  background-size: 420px 420px;
+  opacity: 0.7;
+}
+
+.stars-twinkle {
+  background-size: 290px 290px;
+  background-position: 70px 40px;
+  animation: twinkle 5s ease-in-out infinite alternate;
+}
+
 .glow {
   position: fixed;
-  width: 36rem;
-  height: 36rem;
+  width: 34rem;
+  height: 34rem;
   border-radius: 999px;
   filter: blur(120px);
-  opacity: 0.4;
+  opacity: 0.45;
   pointer-events: none;
   animation: drift 18s ease-in-out infinite alternate;
 }
 
 .glow-left {
-  top: -9rem;
-  left: -10rem;
-  background: rgba(209, 142, 164, 0.36);
+  top: -10rem;
+  left: -12rem;
+  background: rgba(176, 82, 196, 0.4);
 }
 
 .glow-right {
-  bottom: -10rem;
-  right: -9rem;
-  background: rgba(87, 96, 176, 0.24);
+  bottom: -12rem;
+  right: -10rem;
+  background: rgba(84, 92, 210, 0.32);
   animation-delay: 2.4s;
 }
+
+/* ---------- Карточка приглашения ---------- */
 
 .layout {
   position: relative;
@@ -75,103 +117,735 @@ body {
   min-height: 100vh;
   display: grid;
   place-items: center;
-  padding: 2rem 1rem;
+  padding: clamp(1rem, 4vw, 3rem) clamp(0.75rem, 3vw, 2rem);
 }
 
 .panel {
   border: 1px solid var(--border);
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 24%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.045), transparent 28%),
     var(--surface);
   box-shadow: var(--shadow);
   backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
 }
 
 .invite {
-  width: min(680px, 100%);
-  padding: clamp(1.75rem, 5vw, 3.5rem);
-  border-radius: 34px;
+  width: min(720px, 100%);
+  padding: clamp(1.75rem, 6vw, 3.5rem) clamp(1.1rem, 5vw, 3.25rem);
+  border-radius: clamp(26px, 5vw, 36px);
   text-align: center;
   animation: rise 700ms ease both;
 }
 
+.sigil {
+  display: block;
+  width: clamp(76px, 18vw, 104px);
+  height: auto;
+  margin: 0 auto 1.25rem;
+  color: var(--gold);
+  filter: drop-shadow(0 0 18px rgba(241, 208, 139, 0.35));
+}
+
+.sigil-ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  opacity: 0.55;
+}
+
+.sigil-dashed {
+  stroke-width: 0.8;
+  stroke-dasharray: 2 4;
+  transform-origin: 60px 60px;
+  animation: spin 60s linear infinite;
+}
+
+.sigil-ray {
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+
+.sigil-eye {
+  fill: rgba(185, 140, 255, 0.12);
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.sigil-iris {
+  fill: var(--violet);
+  opacity: 0.85;
+}
+
+.sigil-pupil {
+  fill: #12081f;
+}
+
+.sigil-glint {
+  fill: #fff;
+}
+
 .kicker {
-  margin: 0 0 1rem;
+  margin: 0 0 0.6rem;
   text-transform: uppercase;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.28em;
   font-size: 0.75rem;
-  color: var(--gold-soft);
+  font-weight: 600;
+  color: var(--gold-deep);
 }
 
 h1 {
   margin: 0;
-  font-size: clamp(2.6rem, 9vw, 4.6rem);
-  line-height: 1.04;
-  color: #fff1d9;
-}
-
-.host {
-  margin: 0.9rem 0 0;
-  font-size: 1.2rem;
+  font-family: var(--font-display);
   font-weight: 700;
-  color: var(--rose);
+  font-size: clamp(2.9rem, 12vw, 5.6rem);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--gold);
+  background: linear-gradient(180deg, #fff3d6 0%, var(--gold) 45%, var(--gold-deep) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 22px rgba(241, 208, 139, 0.22));
 }
 
-.message {
-  margin: 1.75rem auto 0;
-  max-width: 34rem;
-  font-size: 1.1rem;
-  color: var(--text-muted);
+.subtitle {
+  margin: 0.55rem 0 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.35rem, 5vw, 2rem);
+  line-height: 1.2;
+  color: var(--lilac);
 }
+
+/* ---------- Плашки ---------- */
 
 .details {
-  margin: 2rem 0 0;
+  margin: clamp(1.75rem, 5vw, 2.5rem) 0 0;
   display: grid;
-  gap: 0.75rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  text-align: left;
 }
 
 .detail {
-  padding: 0.9rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  padding: 1rem 1.2rem 1.1rem;
   border: 1px solid var(--border);
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.03);
+  border-radius: 20px;
+  background: var(--surface-soft);
 }
 
-.detail dt {
+.detail p {
+  margin: 0;
+}
+
+.detail-label {
   text-transform: uppercase;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.18em;
   font-size: 0.7rem;
-  color: var(--gold-soft);
+  font-weight: 600;
+  color: var(--gold-deep);
 }
 
-.detail dd {
-  margin: 0.25rem 0 0;
-  font-size: 1.05rem;
-  font-weight: 600;
+.detail-label::before {
+  content: "✦ ";
+  color: var(--violet);
+}
+
+.detail-value {
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.35;
   color: var(--text-main);
 }
 
-.note {
-  margin: 1.75rem 0 0;
+.detail-extra {
   font-size: 0.95rem;
   color: var(--text-muted);
 }
 
-.signature {
-  margin: 1.25rem 0 0;
-  font-size: 1.3rem;
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 0.7rem;
+  padding: 0.6rem 1.1rem;
+  min-height: 44px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: rgba(241, 208, 139, 0.06);
+  color: var(--gold);
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+.action:hover {
+  background: rgba(241, 208, 139, 0.14);
+  box-shadow: 0 0 24px rgba(241, 208, 139, 0.2);
+}
+
+.action:active {
+  transform: scale(0.97);
+}
+
+.action-filled {
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold-deep) 100%);
+  border-color: transparent;
+  color: #1a0d26;
+}
+
+.action-filled:hover {
+  background: linear-gradient(135deg, #fbe2a8 0%, var(--gold) 100%);
+}
+
+.action:focus-visible,
+.icon-button:focus-visible,
+.gallery-item:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 3px;
+}
+
+.action:disabled {
+  opacity: 0.45;
+  cursor: default;
+  box-shadow: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Кнопка предсказания ---------- */
+
+.oracle-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: min(100%, 440px);
+  min-height: 64px;
+  margin: clamp(1.4rem, 4vw, 1.9rem) auto 0;
+  padding: 0.95rem 1.5rem;
+  border: 1px solid rgba(241, 208, 139, 0.6);
+  border-radius: 999px;
+  background: linear-gradient(120deg, #5a24a6 0%, #a03ca8 45%, #6a2fb8 70%, #4a2196 100%);
+  background-size: 220% 100%;
+  color: #fff4dc;
+  font-size: clamp(1rem, 4.2vw, 1.13rem);
   font-weight: 800;
+  line-height: 1.25;
+  text-wrap: balance;
+  cursor: pointer;
+  box-shadow:
+    0 0 0 4px rgba(185, 140, 255, 0.12),
+    0 12px 40px rgba(160, 60, 168, 0.45);
+  animation:
+    oracle-pulse 2.8s ease-in-out infinite,
+    oracle-sheen 7s ease-in-out infinite alternate;
+  transition: transform 180ms ease;
+}
+
+.oracle-button:hover {
+  transform: translateY(-2px);
+}
+
+.oracle-button:active {
+  transform: scale(0.98);
+}
+
+.oracle-button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+}
+
+.oracle-button-star {
+  color: var(--gold);
+  font-size: 1.2em;
+  animation: twinkle 1.4s ease-in-out infinite alternate;
+}
+
+/* ---------- Окно с картой Таро ---------- */
+
+.modal-backdrop.oracle-backdrop {
+  padding: 1rem;
+  overflow-y: auto;
+  background: radial-gradient(circle at 50% 42%, rgba(70, 28, 115, 0.88), rgba(5, 2, 12, 0.95) 70%);
+}
+
+.oracle {
+  --card-w: min(300px, 76vw, calc((100dvh - 12rem) * 0.583));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+  width: 100%;
+  max-width: 440px;
+}
+
+.oracle-close {
+  position: fixed;
+  top: max(1rem, env(safe-area-inset-top));
+  right: 1rem;
+  z-index: 2;
+}
+
+.tarot {
+  position: relative;
+  width: var(--card-w);
+  aspect-ratio: 7 / 12;
+  perspective: 1400px;
+  animation: deal 750ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.tarot-glow {
+  position: absolute;
+  inset: -18%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(185, 140, 255, 0.5), transparent 62%);
+  filter: blur(18px);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.tarot-loading .tarot-glow {
+  animation: glow-pulse 1.4s ease-in-out infinite alternate;
+}
+
+.tarot-revealed .tarot-glow {
+  background: radial-gradient(circle, rgba(241, 208, 139, 0.55), transparent 62%);
+  animation: burst 1.2s ease-out both;
+}
+
+.tarot-inner {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 900ms cubic-bezier(0.45, 0.05, 0.25, 1);
+}
+
+.tarot-loading .tarot-inner {
+  animation: float 2.2s ease-in-out infinite alternate;
+}
+
+.tarot-revealed .tarot-inner {
+  transform: rotateY(180deg);
+}
+
+.tarot-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.tarot-back {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5rem 0;
+  border: 2px solid var(--gold-deep);
+  background:
+    repeating-linear-gradient(45deg, rgba(241, 208, 139, 0.07) 0 1px, transparent 1px 14px),
+    repeating-linear-gradient(-45deg, rgba(241, 208, 139, 0.07) 0 1px, transparent 1px 14px),
+    radial-gradient(circle at 50% 50%, #3d1f63 0%, #1b0c2e 72%);
+  box-shadow:
+    inset 0 0 0 7px #1b0c2e,
+    inset 0 0 0 8px rgba(241, 208, 139, 0.55),
+    0 24px 60px rgba(0, 0, 0, 0.55);
   color: var(--gold);
 }
+
+.tarot-back::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 240, 210, 0.22) 50%, transparent 65%);
+  transform: translateX(-120%);
+}
+
+.tarot-loading .tarot-back::after {
+  animation: card-sheen 1.8s ease-in-out infinite;
+}
+
+.tarot-back .sigil {
+  width: 58%;
+  margin: 0;
+}
+
+.tarot-back-stars,
+.tarot-back-moons {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  letter-spacing: 0.5em;
+  margin-right: -0.5em;
+  opacity: 0.85;
+}
+
+.tarot-front {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  padding: 1.35rem 1.25rem 1.1rem;
+  transform: rotateY(180deg);
+  border: 2px solid var(--gold-deep);
+  background: radial-gradient(circle at 50% 38%, #fff7e3 0%, #f2deb3 62%, #e1c287 100%);
+  box-shadow:
+    inset 0 0 0 7px #f4e4c0,
+    inset 0 0 0 8px rgba(122, 82, 32, 0.55),
+    0 24px 60px rgba(0, 0, 0, 0.55);
+  color: #2a1440;
+  text-align: center;
+}
+
+.tarot-front p {
+  margin: 0;
+}
+
+.tarot-numeral {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.7rem;
+  line-height: 1;
+  color: #6b3fa0;
+}
+
+.tarot-ornament {
+  margin-top: 0.3rem !important;
+  font-size: 0.8rem;
+  letter-spacing: 0.4em;
+  margin-right: -0.4em !important;
+  color: #b0853f;
+}
+
+.tarot-text {
+  align-self: center;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 600;
+  font-size: calc(var(--card-w) * 0.068);
+  line-height: 1.28;
+  text-wrap: balance;
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+
+.tarot-text-long {
+  font-size: calc(var(--card-w) * 0.058);
+}
+
+.tarot-revealed .tarot-text {
+  opacity: 1;
+  transition-delay: 550ms;
+}
+
+.tarot-name {
+  padding-top: 0.6rem;
+  border-top: 1px solid rgba(122, 82, 32, 0.35);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #4a2a6a;
+}
+
+.oracle-status {
+  min-height: 1.6em;
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.25rem;
+  color: var(--lilac);
+  text-align: center;
+}
+
+.oracle-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.oracle-actions .action {
+  margin-top: 0;
+}
+
+.oracle-actions .action:disabled {
+  visibility: hidden;
+}
+
+/* ---------- Описание и финал ---------- */
+
+.about {
+  margin: clamp(1.75rem, 5vw, 2.5rem) auto 0;
+  max-width: 34rem;
+  font-size: clamp(1rem, 3.6vw, 1.1rem);
+  color: var(--text-muted);
+  text-wrap: balance;
+}
+
+.about p {
+  margin: 0;
+}
+
+.about p + p {
+  margin-top: 0.5rem;
+}
+
+.closing {
+  margin: clamp(1.5rem, 4vw, 2rem) auto 0;
+  max-width: 30rem;
+  text-wrap: balance;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.45rem, 5.2vw, 1.95rem);
+  line-height: 1.2;
+  color: var(--gold);
+}
+
+.closing::before,
+.closing::after {
+  content: "☾";
+  display: block;
+  font-size: 1rem;
+  color: var(--violet);
+  opacity: 0.8;
+}
+
+.closing::before {
+  margin-bottom: 0.6rem;
+}
+
+.closing::after {
+  content: "✦ ✦ ✦";
+  margin-top: 0.8rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.4em;
+}
+
+/* ---------- Окно дресс-кода ---------- */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  background: rgba(5, 2, 12, 0.78);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: fade 200ms ease both;
+}
+
+.modal {
+  display: flex;
+  flex-direction: column;
+  width: min(1040px, 100%);
+  max-height: calc(100dvh - 2.5rem);
+  border-radius: 30px;
+  overflow: hidden;
+  animation: rise 260ms ease both;
+}
+
+.modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.25rem 1rem 1.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.7rem, 5vw, 2.2rem);
+  line-height: 1.1;
+  color: var(--gold);
+}
+
+.modal-hint {
+  margin: 0.35rem 0 0;
+  max-width: 44rem;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+
+.icon-button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: rgba(241, 208, 139, 0.06);
+  color: var(--gold);
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: background-color 180ms ease;
+}
+
+.icon-button:hover {
+  background: rgba(241, 208, 139, 0.16);
+}
+
+.modal.is-viewing {
+  height: calc(100dvh - 2.5rem);
+}
+
+.modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.25rem;
+}
+
+.gallery {
+  columns: 3 220px;
+  column-gap: 0.85rem;
+}
+
+.gallery-item {
+  display: block;
+  width: 100%;
+  margin: 0 0 0.85rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--surface-soft);
+  cursor: zoom-in;
+  break-inside: avoid;
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.gallery-item:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 40px rgba(150, 90, 230, 0.28);
+}
+
+.gallery-item img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.viewer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  height: 100%;
+}
+
+.viewer-image {
+  display: block;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  object-fit: contain;
+  animation: fade 220ms ease both;
+}
+
+.viewer-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.viewer-controls .action {
+  margin-top: 0;
+}
+
+/* ---------- Адаптив ---------- */
+
+@media (max-width: 600px) {
+  .details {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-backdrop {
+    padding: 0;
+  }
+
+  .modal {
+    width: 100%;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+    border: 0;
+  }
+
+  .modal-head {
+    padding: 1rem 1rem 0.85rem 1.25rem;
+  }
+
+  .modal-body {
+    padding: 0.85rem;
+  }
+
+  .gallery {
+    columns: 2;
+    column-gap: 0.6rem;
+  }
+
+  .gallery-item {
+    margin-bottom: 0.6rem;
+    border-radius: 14px;
+  }
+
+  .modal.is-viewing {
+    height: 100dvh;
+  }
+}
+
+/* ---------- Анимации ---------- */
 
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 
@@ -184,9 +858,104 @@ h1 {
   }
 }
 
+@keyframes twinkle {
+  from {
+    opacity: 0.15;
+  }
+  to {
+    opacity: 0.85;
+  }
+}
+
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translateY(-45vh) rotate(-18deg) scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes float {
+  from {
+    translate: 0 4px;
+  }
+  to {
+    translate: 0 -10px;
+  }
+}
+
+@keyframes glow-pulse {
+  from {
+    opacity: 0.35;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 0.85;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes burst {
+  0% {
+    opacity: 0.2;
+    transform: scale(0.8);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  100% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+}
+
+@keyframes card-sheen {
+  from {
+    transform: translateX(-120%);
+  }
+  to {
+    transform: translateX(120%);
+  }
+}
+
+@keyframes oracle-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 4px rgba(185, 140, 255, 0.12),
+      0 12px 40px rgba(160, 60, 168, 0.4);
+  }
+  50% {
+    box-shadow:
+      0 0 0 8px rgba(185, 140, 255, 0.08),
+      0 12px 56px rgba(185, 90, 220, 0.65);
+  }
+}
+
+@keyframes oracle-sheen {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .glow,
-  .invite {
-    animation: none;
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }
