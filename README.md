@@ -16,3 +16,12 @@ npm run build   # сборка в dist/
 Деплой: при push в `main` GitHub Actions собирает сайт и публикует на GitHub Pages
 (`https://<user>.github.io/birthday/`). Если репозиторий называется иначе,
 поменяйте `VITE_BASE_PATH` в `.github/workflows/deploy.yml`.
+
+## Квиз
+
+Отдельная страница по адресу `/quiz/` (на Pages — `https://<user>.github.io/birthday/quiz/`).
+
+- Раунды, вопросы и ответы — в `src/quiz/rounds.js`; картинки, аудио и видео — в `public/quiz-media/`.
+- Листать экраны можно стрелками или кликером (PageUp/PageDown).
+- Вход — логин и пароль, проверяются в браузере по хешу из `src/quiz/auth.js`;
+  там же написано, как их сменить. Это защита от случайных гостей, не настоящая безопасность.
