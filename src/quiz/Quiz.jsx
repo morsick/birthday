@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { quizInfo, rounds, SHAZAM_POINTS } from './rounds'
+import { quizFinal, quizInfo, rounds, SHAZAM_POINTS } from './rounds'
 
 const POSITION_KEY = 'quiz-slide'
 const LETTERS = 'АБВГДЕЖЗ'
@@ -7,7 +7,7 @@ const LETTERS = 'АБВГДЕЖЗ'
 const mediaUrl = (file) => `${import.meta.env.BASE_URL}quiz-media/${file}`
 const formatPoints = (points) => String(points).replace('.', ',')
 
-// Все экраны подряд: оглавление, затем для каждого раунда — заставка и вопросы.
+// Все экраны подряд: оглавление, для каждого раунда — заставка и вопросы, в конце — финал.
 function buildSlides() {
   const slides = [{ kind: 'home' }]
   rounds.forEach((round, roundIndex) => {
@@ -23,6 +23,7 @@ function buildSlides() {
       })
     }
   })
+  slides.push({ kind: 'final' })
   return slides
 }
 
@@ -87,12 +88,20 @@ export default function Quiz({ onSignOut }) {
         <p className="quiz-text">Сдаём листочки — разбираем правильные ответы.</p>
       </>
     )
+  } else if (slide.kind === 'final') {
+    body = (
+      <>
+        <p className="kicker">✦ Финал ✦</p>
+        <h1 className="quiz-round-heading">{quizFinal.title}</h1>
+        <p className="quiz-text quiz-toast">{quizFinal.text}</p>
+      </>
+    )
   } else if (slide.kind === 'answer') {
     body = <ChgkAnswer slide={slide} />
   } else {
     body = <Question slide={slide} revealed={revealed} prep={prep} />
   }
-  const canReveal = slide.kind === 'question' && slide.round.type !== 'chgk'
+  const canReveal = slide.kind === 'question' && !['chgk', 'playlist'].includes(slide.round.type)
 
   return (
     <section className="quiz-card quiz-stage panel">
@@ -169,7 +178,7 @@ function Intro({ round, number }) {
 
 function Question({ slide, revealed, prep }) {
   const { round, roundIndex, question, questionIndex } = slide
-  const View = { plain: PlainQuestion, chgk: ChgkQuestion, shazam: ShazamQuestion, meme: MemeQuestion, match: MatchQuestion }[round.type]
+  const View = { plain: PlainQuestion, chgk: ChgkQuestion, shazam: ShazamQuestion, meme: MemeQuestion, playlist: PlaylistQuestion }[round.type]
   return (
     <>
       <p className="kicker">
@@ -197,21 +206,36 @@ function Todo() {
 }
 
 function PlainQuestion({ question, revealed }) {
+  const withPhotos = question.options?.some((option) => option.image)
   return (
     <>
-      <h2 className="quiz-heading">{question.text}</h2>
+      <h2 className={`quiz-heading${withPhotos ? ' quiz-quote' : ''}`}>{question.text}</h2>
       {question.image ? <QuizImage file={question.image} /> : null}
-      {question.audio ? <AudioClip {...question.audio} label="Послушать ещё раз" /> : null}
+      {question.audio ? (
+        <AudioClip
+          {...question.audio}
+          label={question.audio.autoplay ? 'Послушать ещё раз' : 'Включить отрывок'}
+          showTime={!question.audio.autoplay}
+        />
+      ) : null}
       {question.video ? <QuizVideo file={question.video} /> : null}
       {question.options ? (
-        <ol className="quiz-options">
+        <ol className={`quiz-options${withPhotos ? ' has-photos' : ''}`}>
           {question.options.map((option, i) => (
             <li key={i} className={revealed && i === question.correct ? 'is-correct' : revealed ? 'is-dimmed' : ''}>
-              <span className="quiz-match-mark">{LETTERS[i]}</span>
-              {option}
+              <span className="quiz-option-label">
+                <span className="quiz-option-mark">{LETTERS[i]}</span>
+                {option.text ?? option}
+              </span>
+              {option.image ? <QuizImage file={option.image} /> : null}
             </li>
           ))}
         </ol>
+      ) : null}
+      {revealed && question.answerAudio ? (
+        <div className="quiz-answer-clip">
+          <AudioClip {...question.answerAudio} label="Послушать без писка" />
+        </div>
       ) : null}
       {revealed && !question.options ? <Answer value={question.answer} comment={question.comment} /> : null}
       {revealed && question.options && question.comment ? (
@@ -437,44 +461,67 @@ function MemeQuestion({ question, number, revealed }) {
   return (
     <>
       <h2 className="quiz-heading">{revealed ? question.title : `Мем №${number}`}</h2>
-      <QuizVideo file={question.file} muteAt={question.muteAt} revealed={revealed} />
-      {question.lead ? <p className="quiz-text quiz-lead">«{question.lead}…»</p> : null}
-      {question.muteAt === null ? (
-        <p className="quiz-todo">Не задана секунда, на которой пропадает звук (muteAt)</p>
-      ) : null}
-      {revealed ? <Answer label="Продолжение" value={question.answer} /> : null}
+      {revealed ? (
+        <QuizVideo key="answer" file={question.answerFile} autoPlay />
+      ) : (
+        <QuizVideo key="question" file={question.file} />
+      )}
+      {revealed ? <Answer label="Пропущенная фраза" value={question.answer} /> : null}
     </>
   )
 }
 
-function MatchQuestion({ question, revealed }) {
-  const { pairs } = question
-  const order = question.order ?? pairs.map((_, i) => (i + Math.ceil(pairs.length / 2)) % pairs.length)
+// Видео подряд: заставка → все ролики → кадры под номерами, по клику ролик можно пересмотреть.
+function PlaylistQuestion({ question }) {
+  const count = question.clips
+  const [current, setCurrent] = useState(0) // 0 — ещё не начали, count + 1 — конец
+  const [replay, setReplay] = useState(false)
+  const playing = current >= 1 && current <= count
+
+  const next = () => {
+    setCurrent(replay ? count + 1 : current + 1)
+    setReplay(false)
+  }
+
   return (
     <>
-      <h2 className="quiz-heading">Кто это сказал?</h2>
-      <div className="quiz-match">
-        <ol className="quiz-match-list">
-          {pairs.map((pair, i) => (
-            <li key={i}>
-              <span className="quiz-match-mark">{i + 1}</span>
-              {pair.who || <Todo />}
+      <h2 className="quiz-heading">{question.text}</h2>
+      {current === 0 ? (
+        <button type="button" className="action action-filled" onClick={() => setCurrent(1)}>
+          ▶ Включить мемы
+        </button>
+      ) : null}
+      {playing ? (
+        <>
+          <QuizVideo key={current} file={`super/${current}.mp4`} autoPlay onEnded={next} />
+          <p className="quiz-text">
+            Мем {current} из {count}
+          </p>
+          {/* Следующий ролик подгружаем заранее, чтобы не было паузы. */}
+          {!replay && current < count ? (
+            <video key={`next-${current}`} src={mediaUrl(`super/${current + 1}.mp4`)} preload="auto" muted hidden />
+          ) : null}
+        </>
+      ) : null}
+      {current > count ? (
+        <ol className="quiz-clips">
+          {Array.from({ length: count }, (_, i) => i + 1).map((n) => (
+            <li key={n}>
+              <button
+                type="button"
+                className="quiz-clip-tile"
+                onClick={() => {
+                  setReplay(true)
+                  setCurrent(n)
+                }}
+                aria-label={`Пересмотреть мем ${n}`}
+              >
+                <img src={mediaUrl(`super/${n}.jpg`)} alt="" />
+                <span className="quiz-option-mark">{n}</span>
+              </button>
             </li>
           ))}
         </ol>
-        <ol className="quiz-match-list">
-          {order.map((pairIndex, position) => (
-            <li key={pairIndex}>
-              <span className="quiz-match-mark">{LETTERS[position]}</span>
-              {pairs[pairIndex].phrase ? `«${pairs[pairIndex].phrase}»` : <Todo />}
-            </li>
-          ))}
-        </ol>
-      </div>
-      {revealed ? (
-        <Answer
-          value={pairs.map((_, i) => `${i + 1} — ${LETTERS[order.indexOf(i)]}`).join(' · ')}
-        />
       ) : null}
     </>
   )
@@ -577,53 +624,20 @@ function AudioClip({ file, start = 0, duration, autoplay = false, label, badge, 
   )
 }
 
-// Видео. Если задан muteAt, звук пропадает на этой секунде, пока ответ не открыт;
-// при открытии ответа видео возвращается к этому месту и доигрывает со звуком.
-function QuizVideo({ file, muteAt = null, revealed = false }) {
-  const ref = useRef(null)
+function QuizVideo({ file, autoPlay = false, onEnded }) {
   const [missing, setMissing] = useState(!file)
-  const [silenced, setSilenced] = useState(false)
-  const hasCut = muteAt !== null && muteAt !== undefined
-
-  const sync = () => {
-    const video = ref.current
-    if (!video || !hasCut) return
-    const shouldSilence = !revealed && video.currentTime >= muteAt
-    video.muted = shouldSilence
-    setSilenced(shouldSilence)
-  }
-
-  useEffect(() => {
-    const video = ref.current
-    if (!video || !hasCut) return
-    if (revealed) {
-      video.muted = false
-      setSilenced(false)
-      video.currentTime = muteAt
-      pauseOthers(video)
-      video.play().catch(() => {})
-    } else {
-      sync()
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [revealed])
-
   if (missing) return <MissingFile file={file} />
   return (
-    <div className="quiz-video">
-      <video
-        ref={ref}
-        className="quiz-media"
-        src={mediaUrl(file)}
-        controls
-        playsInline
-        preload="metadata"
-        onPlay={(e) => pauseOthers(e.currentTarget)}
-        onTimeUpdate={sync}
-        onSeeked={sync}
-        onError={() => setMissing(true)}
-      />
-      {silenced ? <p className="quiz-silenced">🔇 Что было дальше?</p> : null}
-    </div>
+    <video
+      className="quiz-media"
+      src={mediaUrl(file)}
+      controls
+      playsInline
+      autoPlay={autoPlay}
+      preload="auto"
+      onPlay={(e) => pauseOthers(e.currentTarget)}
+      onEnded={onEnded}
+      onError={() => setMissing(true)}
+    />
   )
 }

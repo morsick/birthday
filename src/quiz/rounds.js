@@ -7,17 +7,25 @@
 //
 // Типы раундов:
 //   plain  — обычный вопрос: text, по желанию image / audio / video;
-//            ответ — либо answer, либо варианты options + correct
+//            ответ — либо answer, либо варианты options + correct;
+//            вариант — строка или { text, image }, если под ним нужно фото;
+//            answerAudio — отрывок, который можно включить после показа ответа
 //   chgk   — вопрос с таймером (чтение → размышление → сигнал); ответы показываются
 //            отдельным блоком после всех вопросов раунда
 //   shazam — угадай исполнителя по трём отрывкам: artist, tracks[3]
-//   meme   — продолжи фразу: видео глохнет на секунде muteAt, lead — начало фразы, answer — продолжение
-//   match  — сопоставь: pairs [{ who, phrase }], фразы на экране перемешиваются по order
+//   meme   — продолжи фразу: file — видео с запиканной фразой, answerFile — то же место без писка, answer — сама фраза
+//   playlist — видео подряд без остановки, в конце — все кадры под номерами: text, clips; ответ называют вслух
 
 export const quizInfo = {
   kicker: 'Квиз',
   title: 'Испытание',
   subtitle: 'проверим ваш дар ясновидения',
+}
+
+// Последний экран, после всех раундов.
+export const quizFinal = {
+  title: 'Спасибо за квиз!',
+  text: 'А теперь от всех гостей ждём по тосту в честь именинницы',
 }
 
 // Баллы за отрывки в «Шазаме»: от самой редкой песни к самой известной.
@@ -259,35 +267,118 @@ export const rounds = [
   {
     type: 'meme',
     title: 'Продолжи фразу из мема',
-    description: 'Смотрим мем. В какой-то момент звук пропадает — допишите, что прозвучало дальше.',
-    // muteAt — секунда, на которой пропадает звук; lead — начало фразы на экране; answer — продолжение.
+    description: 'Смотрим мем. Одну фразу в нём запикали — напишите на листочке, что там прозвучало.',
+    // Видео уже запиканы, таймкоды и размытие — в scripts/cut-memes.mjs. title виден только вместе с ответом.
     questions: [
-      { title: 'Кандибобер', file: 'memes/kandibober.mp4', muteAt: null, lead: '', answer: '' },
-      { title: 'Amazing: сколько details в этом пиджаке', file: 'memes/amazing.mp4', muteAt: null, lead: '', answer: '' },
-      { title: 'Можете сделать экспертизу', file: 'memes/expertiza.mp4', muteAt: null, lead: '', answer: '' },
-      { title: 'Наталья, морская пехота', file: 'memes/natalya.mp4', muteAt: null, lead: '', answer: '' },
-      { title: 'Ящерица', file: 'memes/lizard.mp4', muteAt: null, lead: '', answer: '' },
-      { title: 'Эх, распаковочка', file: 'memes/raspakovka.mp4', muteAt: null, lead: '', answer: '' },
-      { title: 'Антон, капуста должна дать сок', file: 'memes/kapusta.mp4', muteAt: null, lead: '', answer: '' },
+      {
+        title: 'Кандибобер',
+        file: 'memes/kandibober.mp4',
+        answerFile: 'memes/kandibober-answer.mp4',
+        answer: 'Если я ношу кандибобер на голове, это ещё не значит, что я женщина или балерина',
+      },
+      {
+        title: 'Смотря какой fabric',
+        file: 'memes/fabric.mp4',
+        answerFile: 'memes/fabric-answer.mp4',
+        answer: 'Смотря сколько details в этом пиджаке',
+      },
+      {
+        title: 'Экстриптиза',
+        file: 'memes/expertise.mp4',
+        answerFile: 'memes/expertise-answer.mp4',
+        answer: 'Можете сделать экстриптизу',
+      },
+      {
+        title: 'Наталья, морская пехота',
+        file: 'memes/natalya.mp4',
+        answerFile: 'memes/natalya-answer.mp4',
+        answer: 'В другом культурном городе',
+      },
+      {
+        title: 'Ящерица',
+        file: 'memes/lizard.mp4',
+        answerFile: 'memes/lizard-answer.mp4',
+        answer: 'Вань, тебя вообще никто не спрашивает',
+      },
+      {
+        title: 'Эх, распаковочка',
+        file: 'memes/unpacking.mp4',
+        answerFile: 'memes/unpacking-answer.mp4',
+        answer: 'Уценёнка! Эх, уценёночка!',
+      },
+      {
+        title: 'Антон и капуста',
+        file: 'memes/cabbage.mp4',
+        answerFile: 'memes/cabbage-answer.mp4',
+        answer: 'Капуста должна дать сок',
+      },
     ],
   },
 
   {
-    type: 'match',
+    type: 'plain',
     title: 'Экстрасенс и фраза',
-    description:
-      'Четыре экстрасенса из «Битвы экстрасенсов», «Битвы сильнейших» и «Экстрасенсы. Реванш» — ' +
-      'и четыре цитаты. Сопоставьте, кто что сказал.',
+    description: 'Звучит цитата из «Битвы экстрасенсов» — угадайте, кто это сказал. В каждом вопросе четыре варианта.',
     questions: [
       {
-        // who — кто сказал фразу. order — в каком порядке фразы показываются на экране.
-        pairs: [
-          { who: '', phrase: 'Ребят, ну какие вы сильнейшие?' },
-          { who: '', phrase: 'Иди ищи зелёный забор' },
-          { who: '', phrase: 'Срочно позовите Олега!' },
-          { who: '', phrase: '' }, // TODO: четвёртая фраза (в надиктовке не разобрать)
+        text: '— Красное и белое. Красное и белое.\n— Ваш любимый магазин?',
+        options: [
+          { text: 'Александр Шепс', image: 'psychics/aleksandr-sheps.jpg' },
+          { text: 'Марьяна Романова', image: 'psychics/maryana-romanova.jpg' },
+          { text: 'Виктория Райдос', image: 'psychics/viktoriya-raidos.jpg' },
+          { text: 'Артём Краснов', image: 'psychics/artem-krasnov.jpg' },
         ],
-        order: [2, 0, 3, 1],
+        correct: 3,
+      },
+      {
+        text: '«Спрашивает, кто был лучше, кто на первом месте. Да если бы не кол, я была бы сейчас первая!»',
+        options: [
+          { text: 'Марьяна Романова', image: 'psychics/maryana-romanova.jpg' },
+          { text: 'Надежда Шевченко', image: 'psychics/nadezhda-shevchenko.jpg' },
+          { text: 'Джулия Ванг', image: 'psychics/julia-wang.jpg' },
+          { text: 'Лиза Петрова', image: 'psychics/liza-petrova.jpg' },
+        ],
+        correct: 1,
+      },
+      {
+        text: '«Это бесы были. Это бесы! Это сущность бесов! Неважно, это бесы были!»',
+        options: [
+          { text: 'Виктория Райдос', image: 'psychics/viktoriya-raidos.jpg' },
+          { text: 'Александр Шепс', image: 'psychics/aleksandr-sheps.jpg' },
+          { text: 'Влад Череватый', image: 'psychics/vlad-cherevaty.jpg' },
+          { text: 'Максим Левин', image: 'psychics/maksim-levin.jpg' },
+        ],
+        correct: 2,
+      },
+      {
+        text: '«Вот эти практики бить друг друга, вот это садамазабдсм, или что там…»',
+        options: [
+          { text: 'Надежда Шевченко', image: 'psychics/nadezhda-shevchenko.jpg' },
+          { text: 'Юлий Котов', image: 'psychics/yuliy-kotov.jpg' },
+          { text: 'Олег Шепс', image: 'psychics/oleg-sheps.jpg' },
+          { text: 'Влад Череватый', image: 'psychics/vlad-cherevaty.jpg' },
+        ],
+        correct: 0,
+      },
+      {
+        text: '«Где Олег? Где мой брат? Позовите Олега! Олега позовите! Сходите, пожалуйста, за Олегом»',
+        options: [
+          { text: 'Артём Краснов', image: 'psychics/artem-krasnov.jpg' },
+          { text: 'Максим Левин', image: 'psychics/maksim-levin.jpg' },
+          { text: 'Александр Шепс', image: 'psychics/aleksandr-sheps.jpg' },
+          { text: 'Константин Гецати', image: 'psychics/konstantin-getsati.jpg' },
+        ],
+        correct: 2,
+      },
+      {
+        text: '«Мы едем куда-то в ад»',
+        options: [
+          { text: 'Юлий Котов', image: 'psychics/yuliy-kotov.jpg' },
+          { text: 'Марьяна Романова', image: 'psychics/maryana-romanova.jpg' },
+          { text: 'Олег Шепс', image: 'psychics/oleg-sheps.jpg' },
+          { text: 'Надежда Шевченко', image: 'psychics/nadezhda-shevchenko.jpg' },
+        ],
+        correct: 3,
       },
     ],
   },
@@ -295,7 +386,92 @@ export const rounds = [
   {
     type: 'plain',
     title: 'Не такие уж плохие песни',
-    description: 'Правила объясним позже.',
-    questions: [],
+    description:
+      'Звучит песня, но одну фразу запикали. После писка песня играет ещё 5 секунд. ' +
+      'Угадайте, что под ним спрятано: в каждом вопросе четыре варианта.',
+    // Отрывки уже нарезаны и запиканы, таймкоды — в scripts/cut-songs.mjs.
+    // answerAudio — то же место без писка, кнопка появляется вместе с ответом.
+    questions: [
+      {
+        text: 'Сатана Печёт Блины — «Как какают рыбы»',
+        audio: { file: 'songs/fish.mp3' },
+        answerAudio: { file: 'songs/fish-answer.mp3' },
+        options: [
+          'кровь стынет в жилах',
+          'волосы дыбом',
+          'мурашки по телу',
+          'ужас в глазах',
+        ],
+        correct: 1,
+      },
+      {
+        text: 'Сатана Печёт Блины — «Логичный лесник»',
+        audio: { file: 'songs/forester-1.mp3' },
+        answerAudio: { file: 'songs/forester-1-answer.mp3' },
+        options: [
+          'ведь я логичный',
+          'ведь так и есть',
+          'ведь я лесник',
+          'ведь так называется песня',
+        ],
+        correct: 2,
+      },
+      {
+        text: 'Сатана Печёт Блины — «Логичный лесник», часть вторая',
+        audio: { file: 'songs/forester-2.mp3' },
+        answerAudio: { file: 'songs/forester-2-answer.mp3' },
+        options: [
+          'ведь об этом первый куплет',
+          'ведь я лесник',
+          'ведь я логичный лесник',
+          'ведь я об этом спел',
+        ],
+        correct: 0,
+      },
+      {
+        text: 'AlexDarkstalker98 — «Мамка не купила дьяблу 3»',
+        audio: { file: 'songs/diablo.mp3' },
+        answerAudio: { file: 'songs/diablo-answer.mp3' },
+        options: [
+          'перестать быть второсортным человеком',
+          'жить полной жизнью нормально',
+          'иметь счастливое детство полноценное',
+          'не играть больше в CS как лох',
+        ],
+        correct: 2,
+      },
+      {
+        text: 'Денис Голиков — «Филологические девушки»',
+        audio: { file: 'songs/philologists.mp3' },
+        answerAudio: { file: 'songs/philologists-answer.mp3' },
+        options: [
+          'нож',
+          'язык',
+          'кинжал',
+          'меч',
+        ],
+        correct: 1,
+      },
+      {
+        text: 'Север.17 — «Скинули»',
+        audio: { file: 'songs/sever.mp3' },
+        answerAudio: { file: 'songs/sever-answer.mp3' },
+        options: [
+          'спасибо зарядке',
+          'на стильные тряпки',
+          'куплю шоколадки',
+          'куплю себе тапки',
+        ],
+        correct: 3,
+      },
+    ],
+  },
+
+  {
+    type: 'playlist',
+    title: 'Супер-раунд',
+    description: 'Смотрим мемы один за другим и отвечаем на один-единственный вопрос.',
+    // Видео идут подряд сами; clips — сколько их: super/1.mp4, super/2.mp4… (готовит scripts/cut-super.mjs).
+    questions: [{ text: 'С какого мема Катя больше всего разъёбывается?', clips: 8 }],
   },
 ]
