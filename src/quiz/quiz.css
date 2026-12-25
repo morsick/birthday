@@ -35,7 +35,7 @@
   padding: 0.6rem 1rem;
   border: 1px solid var(--border-strong);
   border-radius: 14px;
-  background: rgba(7, 5, 15, 0.55);
+  background: rgba(10, 6, 5, 0.62);
   color: var(--text-main);
   font: inherit;
   font-size: 1rem; /* не меньше 16px, чтобы iOS не зумил поле */
@@ -123,7 +123,7 @@ p.quiz-todo {
 
 .quiz-round:hover {
   border-color: var(--border-strong);
-  background: rgba(241, 208, 139, 0.08);
+  background: rgba(212, 165, 116, 0.1);
 }
 
 .quiz-round-number {
@@ -151,7 +151,7 @@ p.quiz-todo {
   padding: 1rem 1.25rem 1.1rem;
   border: 1px solid var(--border-strong);
   border-radius: 20px;
-  background: rgba(241, 208, 139, 0.08);
+  background: rgba(212, 165, 116, 0.1);
   animation: rise 300ms ease both;
 }
 
@@ -212,7 +212,7 @@ p.quiz-todo {
 }
 
 .quiz-clip-button:hover:enabled {
-  background: rgba(241, 208, 139, 0.1);
+  background: rgba(212, 165, 116, 0.12);
 }
 
 .quiz-clip-button:disabled {
@@ -438,7 +438,7 @@ p.quiz-todo {
   min-width: 2.1rem;
   padding: 0.1rem 0.5rem;
   border-radius: 10px;
-  background: rgba(7, 5, 15, 0.8);
+  background: rgba(10, 6, 5, 0.84);
 }
 
 /* Финал */

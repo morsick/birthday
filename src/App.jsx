@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { invite, oracle } from './content'
 import { drawCard, nextPrediction } from './tarot'
+import gachiArt from './gachi.jpg'
 
 // Все картинки из папки дресс-кода, по порядку имён файлов.
 const imageModules = import.meta.glob('./assets/dresscode/*.{jpg,jpeg,png,webp}', {
@@ -36,10 +37,11 @@ export default function App() {
 
       <main className="layout">
         <section className="invite panel">
-          <Sigil />
+          <img className="gachi" src={gachiArt} alt="" />
 
           <p className="kicker">✦ {invite.kicker} ✦</p>
           <h1>{invite.title}</h1>
+          {invite.host ? <p className="host">{invite.host}</p> : null}
           <p className="subtitle">{invite.subtitle}</p>
 
           <button
@@ -64,7 +66,7 @@ export default function App() {
               </div>
             ))}
 
-            <div className="detail">
+            <div className="detail detail-wide">
               <p className="detail-label">{invite.dressCode.label}</p>
               <p className="detail-value">{invite.dressCode.value}</p>
               <button
@@ -76,14 +78,6 @@ export default function App() {
               >
                 {invite.dressCode.button}
               </button>
-            </div>
-
-            <div className="detail">
-              <p className="detail-label">{invite.wishlist.label}</p>
-              <p className="detail-value">{invite.wishlist.value}</p>
-              <a className="action" href={invite.wishlist.url} target="_blank" rel="noreferrer">
-                {invite.wishlist.button} ↗
-              </a>
             </div>
           </div>
 
@@ -185,7 +179,7 @@ function OracleModal({ onClose }) {
         if (event.target === event.currentTarget) onClose()
       }}
     >
-      <div className="oracle" role="dialog" aria-modal="true" aria-label="Предсказание на карте Таро">
+      <div className="oracle" role="dialog" aria-modal="true" aria-label="Предсказание на карте">
         <button
           ref={closeRef}
           type="button"

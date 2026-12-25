@@ -19,7 +19,7 @@
 export const quizInfo = {
   kicker: 'Квиз',
   title: 'Испытание',
-  subtitle: 'проверим ваш дар ясновидения',
+  subtitle: 'проверим, кто тут boy next door',
 }
 
 // Последний экран, после всех раундов.

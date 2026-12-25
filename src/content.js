@@ -2,47 +2,43 @@
 // Картинки для дресс-кода лежат в src/assets/dresscode/ (порядок — по имени файла).
 
 export const invite = {
-  kicker: 'Приглашение',
-  title: 'День рождения',
-  subtitle: 'вечеринка в стиле экстрасенсов',
+  kicker: '⚣Приглашение на bondage gay website⚣',
+  title: 'Boy next door',
+  host: 'Dungeon master',
+  subtitle: 'вечеринка в стиле dungeon',
 
   details: [
-    { label: 'Когда', value: '28.12 (понедельник), 19:00' },
-    {
-      label: 'Где',
-      value: 'ул. Сибирская, 108',
-      extra: 'кв. 77 · 2-й подъезд · 10 этаж',
-    },
+    { label: 'Когда', value: 'Right away, sir' },
+    { label: 'Где', value: 'The dungeon' },
   ],
 
   dressCode: {
     label: 'Дресс-код',
-    value: 'Мистический образ',
+    value: 'Leather',
     button: 'Смотреть образы',
     title: 'Дресс-код',
-    hint: 'Мантии, тюрбаны, амулеты, луны и звёзды. Чёрный, фиолетовый, золото — чем загадочнее, тем лучше.',
-  },
-
-  wishlist: {
-    label: 'Вишлист',
-    value: 'Если хочешь порадовать',
-    button: 'Открыть вишлист',
-    url: 'https://followish.io/mywishlist/txui47mihtpzzk',
+    hint: 'Портупеи, кожа, цепи и шипы. Чем ближе к dungeon, тем лучше.',
   },
 
   about: [
-    'Будем отмечать и хихикать.',
-    'Устроим небольшую битву экстрасенсов — в конце самого сильного ждёт приз.',
+    'Let’s celebrate and suck some dick.',
+    'Устроим небольшую the spanking — в конце самого сильного ждёт приз.',
     'Бери с собой предпочитаемые напитки.',
+    'Ass we can. Fisting is 300 bucks.',
   ],
 
-  closing: 'Увидимся в назначенное время в назначенном месте',
+  closing: 'Take it, boi ♂',
 }
 
-// Предсказание на карте Таро. Сами предсказания — в src/predictions.js.
+// Предсказание на карте. Сами предсказания — в src/predictions.js.
 export const oracle = {
   button: 'Получи предсказание на этот день',
-  loading: ['Тасуем колоду…', 'Духи совещаются…', 'Шар проясняется…', 'Карта выбирает тебя…'],
+  loading: [
+    'Готовим dungeon…',
+    'Dungeon master совещается…',
+    'Welcome to the club, buddy…',
+    'Карта выбирает тебя…',
+  ],
   again: 'Вытянуть ещё карту',
   close: 'Закрыть',
 }
